@@ -12,13 +12,15 @@ services:
     volumes:
       - db-data:/var/lib/mysql
     healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$$MYSQL_ROOT_PASSWORD"]
+      # 127.0.0.1, not localhost: MySQL first runs a temporary setup server that only answers on its socket.
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD"]
       interval: 5s
       timeout: 5s
       retries: 20
 
   api:
     build: ./backend
+    restart: on-failure
     environment:
       DATABASE_URL: mysql+pymysql://shoptally:${MYSQL_PASSWORD:-shoptally-dev}@db:3306/shoptally
       JWT_SECRET: ${JWT_SECRET:-local-development-only-secret-0123456789}
