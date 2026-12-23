@@ -1,5 +1,7 @@
 # ShopTally
 
+> **This is version 1.** The current version, with MoMo payment prompts at the till, is [ShopTallyV2](https://github.com/Davinchigh/ShopTallyV2) ([live demo](https://shop-tally-v2.vercel.app)).
+
 Stock, sales and mobile money reconciliation for small shops.
 
 A provisions shop in Accra can take dozens of MoMo payments a day. At closing time the owner has two lists that should agree: the sales they recorded and the money that actually landed on their MoMo wallet. Checking them by hand is slow, so short payments, forgotten sales and "I've sent it" payments that never arrived slip through. ShopTally keeps the stock and sales side, reads the MoMo statement, matches every payment to a sale, and lists only what doesn't add up.
