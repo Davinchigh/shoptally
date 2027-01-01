@@ -53,18 +53,22 @@ class Result:
 
     @property
     def matched_pesewas(self) -> int:
+        """Sum of matched sale amounts, in whole pesewas."""
         return sum(m.amount_pesewas for m in self.matches)
 
 
 def ghs(pesewas: int) -> str:
+    """Format pesewas for a flag message. Display only; matching still uses integers."""
     return f"GHS {pesewas / 100:,.2f}"
 
 
 def _minutes(a: datetime, b: datetime) -> float:
+    """Minutes between a sale and a payment, rounded to one decimal for the screen."""
     return round(abs((a - b).total_seconds()) / 60, 1)
 
 
 def reconcile(sales: list[MomoSale], rows: list[StatementRow], window_minutes: int = 30) -> Result:
+    """Match sales to statement rows and return matches plus leftover flags."""
     result = Result()
     window = timedelta(minutes=window_minutes)
 
