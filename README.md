@@ -27,6 +27,23 @@ Money is stored and compared as whole pesewas (integers), so totals never drift 
 
 The statement reader finds columns by name (for example `Transaction ID`, `TXN ID` or `Financial Transaction ID`), accepts several date formats and amounts like `GHS 1,250.50`, keeps only incoming payments and reports any line it cannot read instead of failing the whole file. Statement exports differ between networks and change over time, so treat the column list in [`statement.py`](backend/app/services/statement.py) as a starting point: it is tested against the sample in [`sample-data/`](sample-data/), not against every real export.
 
+## How the code is laid out
+
+A request moves in one direction: screen, API client, route, service, repository, database. Each layer owns one job, so a stock rule can change without touching a URL, and a SQL filter lives next to the other queries.
+
+| Layer | Where | Owns |
+| --- | --- | --- |
+| Routes | `backend/app/routers/` | Paths, status codes, auth |
+| Services | `backend/app/services/` | Shop rules, matching, statement reading |
+| Data access | `backend/app/repositories/` | SQL, always scoped to one shop |
+| Models and schemas | `backend/app/models.py`, `backend/app/schemas/` | Tables and request shapes |
+| Config | `backend/app/config.py` | Environment settings |
+| Web API client | `frontend/src/api/` | HTTP, token, error text |
+| Web state | `frontend/src/state/` | Loading and saving for each screen |
+| Web components | `frontend/src/components/`, `frontend/src/pages/` | Shared UI and page layout |
+
+The full map, including why each piece is separate, is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
 ## Stack
 
 | Part | Choice |
@@ -74,8 +91,8 @@ Settings come from environment variables: `DATABASE_URL`, `JWT_SECRET`, `CORS_OR
 ## Tests
 
 ```bash
-cd backend && pytest -q      # 45 tests: statement parsing, matching rules, API flows, shop isolation, abuse limits
-cd frontend && npm test      # money formatting and parsing
+cd backend && pytest -q      # statement parsing, matching rules, API flows, shop isolation, abuse limits, moved helpers
+cd frontend && npm test      # money formatting, cart totals, flag order, receipt clocks, hash routes
 ```
 
 ## API

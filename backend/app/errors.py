@@ -23,4 +23,5 @@ def install_error_handler(app: FastAPI) -> None:
 
     @app.exception_handler(AppError)
     async def handle_app_error(_: Request, exc: AppError) -> JSONResponse:
+        """Return the same detail JSON FastAPI used before services raised AppError."""
         return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail}, headers=exc.headers)

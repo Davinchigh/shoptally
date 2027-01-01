@@ -1,3 +1,4 @@
+# Web image: build the React app, then serve it with nginx and proxy /api.
 FROM node:22-alpine AS build
 WORKDIR /web
 COPY package.json package-lock.json ./
