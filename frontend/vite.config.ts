@@ -1,3 +1,5 @@
+/** Vite config: React plugin, and proxy /api to the local FastAPI server. */
+
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 

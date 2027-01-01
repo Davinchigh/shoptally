@@ -1,3 +1,5 @@
+/** Mount the React app and load the typeface and stylesheet. */
+
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
