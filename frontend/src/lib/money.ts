@@ -1,4 +1,6 @@
 /** Money is handled as whole pesewas everywhere, and only formatted at the edge. */
+
+/** Format pesewas as Ghana cedis, for receipts and totals. */
 export function ghs(pesewas: number): string {
   const sign = pesewas < 0 ? "-" : "";
   const abs = Math.abs(pesewas);
@@ -17,12 +19,7 @@ export function toPesewas(input: string): number | null {
   const cleaned = input.replace(/[,\s]/g, "").replace(/^GHS/i, "");
   if (!/^\d+(\.\d{0,2})?$/.test(cleaned)) return null;
   const [whole, frac = ""] = cleaned.split(".");
+  // Whole cedis times 100, plus at most two pesewa digits. No floats.
   const value = Number(whole) * 100 + Number((frac + "00").slice(0, 2));
   return value > 0 ? value : null;
-}
-
-export type CartLine = { productId: number; quantity: number; price: number };
-
-export function cartTotal(lines: CartLine[]): number {
-  return lines.reduce((sum, l) => sum + l.price * l.quantity, 0);
 }

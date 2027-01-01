@@ -1,4 +1,7 @@
-"""Regression tests for issues found in the independent security review."""
+"""Regression tests for issues found in the independent security review.
+
+Back-fill dates, login lockout, and statement size limits.
+"""
 
 from datetime import UTC, datetime, timedelta, timezone
 

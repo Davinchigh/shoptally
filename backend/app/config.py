@@ -1,3 +1,5 @@
+"""App settings from the environment. Nothing else should read these values from os.environ."""
+
 from functools import lru_cache
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -32,9 +34,11 @@ class Settings(BaseSettings):
 
     @property
     def cors_origin_list(self) -> list[str]:
+        """Split the comma-separated CORS_ORIGINS value into a list of origins."""
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
 
 
 @lru_cache
 def get_settings() -> Settings:
+    """Return the process-wide settings object. Cached so tests and routes share one copy."""
     return Settings()

@@ -51,7 +51,7 @@ class StatementRow:
 
 
 class StatementError(ValueError):
-    pass
+    """The file cannot be read as a statement, for example a missing required column."""
 
 
 def parse_amount(raw: str) -> int:
@@ -67,6 +67,7 @@ def parse_amount(raw: str) -> int:
 
 
 def parse_timestamp(raw: str) -> datetime:
+    """Read a statement date, trying each known export format in turn."""
     text = (raw or "").strip()
     for fmt in DATE_FORMATS:
         try:
@@ -77,6 +78,7 @@ def parse_timestamp(raw: str) -> datetime:
 
 
 def _find_columns(header: list[str]) -> dict[str, int]:
+    """Map our field names to column indexes, using the alias lists above."""
     normalised = [h.strip().lower() for h in header]
     found: dict[str, int] = {}
     for field, names in ALIASES.items():

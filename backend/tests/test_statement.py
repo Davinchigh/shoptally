@@ -1,3 +1,5 @@
+"""Statement parsing: amounts, dates, column aliases, and skipped rows."""
+
 from datetime import datetime
 from pathlib import Path
 

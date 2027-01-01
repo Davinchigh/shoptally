@@ -32,6 +32,7 @@ SALES = [
 
 
 def run() -> None:
+    """Create the demo shop once. Does nothing if that email already exists."""
     Base.metadata.create_all(bind=engine)
     with SessionLocal() as db:
         if db.scalar(select(Shop).where(Shop.email == "demo@shoptally.app")):

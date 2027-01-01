@@ -1,3 +1,5 @@
+"""Password hashing, JWT tokens, and loading the signed-in shop from a bearer token."""
+
 from datetime import UTC, datetime, timedelta
 
 import bcrypt
@@ -9,26 +11,31 @@ from sqlalchemy.orm import Session
 from .config import get_settings
 from .db import get_db
 from .models import Shop
+from .repositories.shops import get_by_id
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login")
 ALGORITHM = "HS256"
 
 
 def hash_password(password: str) -> str:
+    """Turn a password into a bcrypt hash. The plain password is never stored."""
     return bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
 
 
 def verify_password(password: str, hashed: str) -> bool:
+    """Return True when the password matches the stored hash."""
     return bcrypt.checkpw(password.encode(), hashed.encode())
 
 
 def create_token(shop_id: int) -> str:
+    """Sign a token that names the shop and expires after the configured lifetime."""
     settings = get_settings()
     expires = datetime.now(UTC) + timedelta(minutes=settings.jwt_expiry_minutes)
     return jwt.encode({"sub": str(shop_id), "exp": expires}, settings.jwt_secret, algorithm=ALGORITHM)
 
 
 def current_shop(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)) -> Shop:
+    """Load the shop named in the bearer token, or refuse the request."""
     unauthorized = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Invalid or expired token",
@@ -39,7 +46,7 @@ def current_shop(token: str = Depends(oauth2_scheme), db: Session = Depends(get_
         shop_id = int(payload["sub"])
     except (jwt.PyJWTError, KeyError, ValueError):
         raise unauthorized from None
-    shop = db.get(Shop, shop_id)
+    shop = get_by_id(db, shop_id)
     if shop is None:
         raise unauthorized
     return shop

@@ -1,3 +1,4 @@
+# API image. Serves FastAPI on port 8000, or $PORT when the host sets it.
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1

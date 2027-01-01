@@ -1,9 +1,11 @@
+"""End to end API tests: auth, products, sales, daily report, and reconciliation."""
+
 from datetime import datetime
 from pathlib import Path
 
 import pytest
 
-from app import schemas
+from app.schemas import sales as sale_schemas
 from tests.conftest import auth_headers
 
 SAMPLE = Path(__file__).resolve().parents[2] / "sample-data" / "momo_statement_sample.csv"
@@ -106,7 +108,7 @@ def sample_day(monkeypatch):
         def now(cls, tz=None):
             return datetime(2026, 11, 5, 23, 0, tzinfo=tz)
 
-    monkeypatch.setattr(schemas, "datetime", SampleDay)
+    monkeypatch.setattr(sale_schemas, "datetime", SampleDay)
 
 
 def test_daily_report(client, owner, sample_day):

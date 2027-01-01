@@ -1,3 +1,5 @@
+"""Matching rules, tested without a database."""
+
 from datetime import datetime, timedelta
 
 from app.services.reconcile import MomoSale, reconcile

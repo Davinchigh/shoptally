@@ -17,6 +17,7 @@ _lock = Lock()
 
 
 def _prune(q: deque[float], now: float) -> None:
+    """Drop failures that have aged out of the window."""
     while q and now - q[0] > WINDOW_SECONDS:
         q.popleft()
 
@@ -35,15 +36,18 @@ def seconds_locked(email: str) -> int:
 
 
 def record_failure(email: str) -> None:
+    """Remember one wrong password for this email."""
     with _lock:
         _failures[email].append(time.monotonic())
 
 
 def clear(email: str) -> None:
+    """Forget failures after a successful login."""
     with _lock:
         _failures.pop(email, None)
 
 
 def reset_all() -> None:
+    """Clear every lock. Tests call this so one case cannot lock the next."""
     with _lock:
         _failures.clear()
