@@ -1,3 +1,5 @@
+"""Database engine and request sessions. Sale rules do not live here."""
+
 import os
 from collections.abc import Iterator
 
@@ -9,10 +11,13 @@ from .config import get_settings
 
 
 class Base(DeclarativeBase):
+    """Parent class for every table model."""
+
     pass
 
 
 def make_engine(url: str):
+    """Build an engine for SQLite, MySQL or Postgres, with the right pool for each host."""
     kwargs = {"pool_pre_ping": True}
     if url.startswith("sqlite"):
         kwargs["connect_args"] = {"check_same_thread": False}
@@ -27,6 +32,7 @@ SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False
 
 
 def get_db() -> Iterator[Session]:
+    """Give a request its own session, and close it when the request ends."""
     db = SessionLocal()
     try:
         yield db

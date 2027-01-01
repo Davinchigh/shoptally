@@ -1,0 +1,1 @@
+"""ShopTally API package."""

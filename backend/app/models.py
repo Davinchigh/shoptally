@@ -11,21 +11,28 @@ from .db import Base
 
 
 def utcnow() -> datetime:
+    """Current UTC time without a timezone, which is how every datetime is stored."""
     return datetime.now(UTC).replace(tzinfo=None)
 
 
 class PaymentMethod(StrEnum):
+    """How the customer paid. Cash and MoMo are totalled separately."""
+
     cash = "cash"
     momo = "momo"
 
 
 class MovementKind(StrEnum):
+    """Why stock changed: a delivery, a sale, or a later correction."""
+
     restock = "restock"
     sale = "sale"
     adjustment = "adjustment"
 
 
 class Shop(Base):
+    """One shop account. Email is unique and stored in lowercase."""
+
     __tablename__ = "shops"
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -38,6 +45,8 @@ class Shop(Base):
 
 
 class Product(Base):
+    """Something the shop sells. SKU is unique inside one shop, not across shops."""
+
     __tablename__ = "products"
     __table_args__ = (UniqueConstraint("shop_id", "sku", name="uq_product_sku_per_shop"),)
 
@@ -54,6 +63,8 @@ class Product(Base):
 
 
 class Sale(Base):
+    """A receipt. The total is the sum of server prices, not a figure from the till."""
+
     __tablename__ = "sales"
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -68,6 +79,8 @@ class Sale(Base):
 
 
 class SaleItem(Base):
+    """One product on a sale, with the price that was charged at that moment."""
+
     __tablename__ = "sale_items"
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -81,6 +94,8 @@ class SaleItem(Base):
 
 
 class StockMovement(Base):
+    """A stock change. change is positive for stock in and negative for stock out."""
+
     __tablename__ = "stock_movements"
 
     id: Mapped[int] = mapped_column(primary_key=True)
